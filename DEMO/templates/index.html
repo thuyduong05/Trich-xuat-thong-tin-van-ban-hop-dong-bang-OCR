@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <title>Trích xuất hợp đồng bằng OCR</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        .container { max-width: 600px; margin: auto; }
+        .result { white-space: pre-wrap; background: #f4f4f4; padding: 10px; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>Trích xuất thông tin hợp đồng bằng OCR</h2>
+        <form id="uploadForm">
+            <label>Chọn file hợp đồng (ảnh hoặc PDF):</label><br>
+            <input type="file" name="file" id="fileInput" required><br><br>
+            <label>Phương pháp OCR:</label>
+            <select name="method" id="method">
+                <option value="pytesseract">Pytesseract</option>
+                <option value="easyocr">EasyOCR</option>
+            </select><br><br>
+            <button type="submit">Trích xuất</button>
+        </form>
+        <h3>Kết quả:</h3>
+        <div id="result" class="result"></div>
+    </div>
+    <script>
+        document.getElementById('uploadForm').onsubmit = async function(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('file', document.getElementById('fileInput').files[0]);
+            formData.append('method', document.getElementById('method').value);
+            const res = await fetch('/extract', {
+                method: 'POST',
+                body: formData
+            });
+            const data = await res.json();
+            let resultDiv = document.getElementById('result');
+            resultDiv.textContent = data.text || data.error;
+            if (data.pdf_url && data.xlsx_url) {
+                resultDiv.innerHTML += `<br><br><a href='${data.pdf_url}' target='_blank'>Tải file PDF</a> | <a href='${data.xlsx_url}' target='_blank'>Tải file XLSX</a>`;
+            }
+        };
+    </script>
+</body>
+</html>
